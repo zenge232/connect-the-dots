@@ -1,36 +1,40 @@
-// Import the HTTP and WebSocket modules
+// importing node modules
 const http = require('http');
 const { WebSocketServer } = require('ws');
 
-// Create a basic HTTP server (so WebSocket can upgrade properly)
+// create basic HTTP server
 const server = http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/plain' });
-  res.end('WebSocket server running...');
+  res.end('WebSocket server is running');
 });
 
-// Create a WebSocket server bound to our HTTP server
+// passing HTTP server to WebSocket server
 const wss = new WebSocketServer({ server });
 
-// When a client connects
-wss.on('connection', (ws) => {
-  console.log('Client connected');
+// listening for new client connections
+wss.on('connection', (socket) => {
+  console.log('Client connected.');
 
-  // When we receive a message from a client
-  ws.on('message', (data) => {
+  // what to do when this client sends a message
+  socket.on('message', (data) => {
     console.log('Received:', data.toString());
 
-    // Broadcast it to all other connected clients
+    // send message to all *other* clients
     wss.clients.forEach((client) => {
-      if (client !== ws && client.readyState === client.OPEN) {
+      if (client !== socket && client.readyState === client.OPEN) {
         client.send(data.toString());
       }
     });
   });
 
-  // When the client disconnects
-  ws.on('close', () => console.log('Client disconnected'));
+  // when this client disconnects
+  socket.on('close', () => {
+    console.log('Client disconnected');
+  });
 });
 
-// Start the server
-const PORT = 3001;
-server.listen(PORT, () => console.log(`Server listening on http://localhost:${PORT}`));
+// choose a port (match this with your HTML!)
+const PORT = 3000;
+server.listen(PORT, () => {
+  console.log(`Server listening on http://localhost:${PORT}`);
+});

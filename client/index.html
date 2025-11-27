@@ -1,13 +1,80 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>client</title>
+    <title>Shared Drawing (p5.js)</title>
+    <script src="https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.min.js"></script>
+
+    <style>
+      /* Simple title styling */
+      h1 {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        margin-top: 20px;
+        font-size: 32px;
+        color: #333;
+      }
+    </style>
   </head>
+  
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+
+    <!-- 🔵 TITLE ADDED HERE -->
+    <h1>Connect the dots and finish drawing the animal before your opponent!</h1>
+
+    <script>
+      let ws;
+      let myColor;
+
+      let horseImg;
+      let monkeyImg;
+
+      function preload() {
+        horseImg = loadImage("images/horse.jpg");
+        monkeyImg = loadImage("images/Monkey.jpg");
+      }
+
+      function setup() {
+        createCanvas(1500, 1200);
+        background(230);
+        strokeWeight(3);
+
+        myColor = color(random(255), random(255), random(255));
+
+        ws = new WebSocket('ws://149.31.202.89:3000');
+
+        ws.onmessage = (event) => {
+          const msg = JSON.parse(event.data);
+          if (msg.type === 'draw') {
+            stroke(msg.color);
+            line(msg.x, msg.y, msg.px, msg.py);
+          }
+        };
+
+        // BIGGER IMAGES
+        image(horseImg, 50, 100, 600, 600);
+        image(monkeyImg, 700, 100, 600, 600);
+      }
+
+      function mouseDragged() {
+        const r = red(myColor);
+        const g = green(myColor);
+        const b = blue(myColor);
+
+        const data = {
+          type: "draw",
+          x: mouseX,
+          y: mouseY,
+          px: pmouseX,
+          py: pmouseY,
+          color: `rgb(${r}, ${g}, ${b})`,
+        };
+
+        stroke(myColor);
+        line(pmouseX, pmouseY, mouseX, mouseY);
+
+        ws.send(JSON.stringify(data));
+      }
+    </script>
   </body>
 </html>
